@@ -1,0 +1,196 @@
+/* =====================================================================
+   AVERRO ERP SUITE — Design tokens (Tailwind CSS 4, CSS-first config)
+   Brand: deep navy (trust, professionalism) + champagne gold (wisdom).
+   No tailwind.config.js — Tailwind 4 @theme is the single source.
+   ===================================================================== */
+@import 'tailwindcss';
+@import './themes.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+/* Class-based dark mode */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Semantic brand tokens (personalization engine).
+     onbrand = text on colored/dark backgrounds; always near-white.
+     accent  = highlight color (active markers, edit-mode affordances). */
+  --color-onbrand: #ffffff;
+  --color-accent: #cfa84b;
+
+  /* Typography */
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  /* Brand — navy */
+  --color-primary-50: #eef3fb;
+  --color-primary-100: #d9e3f5;
+  --color-primary-200: #b6c9e8;
+  --color-primary-300: #88a7d6;
+  --color-primary-400: #5b81c0;
+  --color-primary-500: #3a61a6;
+  --color-primary-600: #284a8c;
+  --color-primary-700: #1d3a72;
+  --color-primary-800: #152a55;
+  --color-primary-900: #0f1e3f;
+  --color-primary-950: #081226;
+
+  /* Brand — champagne gold */
+  --color-gold-50: #fbf7eb;
+  --color-gold-100: #f6edd0;
+  --color-gold-200: #edda9f;
+  --color-gold-300: #e0c26a;
+  --color-gold-400: #cfa84b;
+  --color-gold-500: #b98e33;
+  --color-gold-600: #9a7427;
+  --color-gold-700: #78591d;
+  --color-gold-800: #5a4216;
+  --color-gold-900: #3d2c0f;
+  --color-gold-950: #291d09;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px 0 rgb(15 30 63 / 0.05), 0 1px 3px 0 rgb(15 30 63 / 0.08);
+  --shadow-raised: 0 4px 6px -1px rgb(15 30 63 / 0.08), 0 2px 4px -2px rgb(15 30 63 / 0.06);
+  --shadow-pop: 0 10px 25px -5px rgb(15 30 63 / 0.18), 0 8px 10px -6px rgb(15 30 63 / 0.1);
+
+  /* Motion */
+  --animate-fade-in: fade-in 0.15s ease-out;
+  --animate-slide-up: slide-up 0.2s ease-out;
+  --animate-slide-in-right: slide-in-right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slide-in-right {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Personalization: font scale (rem-based utilities scale with it) */
+    font-size: calc(16px * var(--av-font-scale, 1));
+  }
+
+  body {
+    @apply bg-slate-100 text-slate-900 font-sans dark:bg-slate-950 dark:text-slate-100;
+  }
+
+  ::selection {
+    @apply bg-primary-200 text-primary-900 dark:bg-primary-700 dark:text-primary-50;
+  }
+
+  /* Accessible focus ring for the whole application */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-500;
+  }
+
+  /* Scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(148 163 184 / 0.5) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: rgb(148 163 184 / 0.5);
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Disabled inputs */
+  [disabled],
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+@layer utilities {
+  /* Number-aligned figures for ERP tables (tabular numerals) */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* =====================================================================
+   PERSONALIZATION ENGINE — display tokens
+   The store (src/personalization/store.ts) sets data-attributes on
+   <html>; these rules map them to CSS variables consumed by shared
+   components (av-* classes). Nothing here hardcodes theme colors.
+   ===================================================================== */
+
+:root {
+  --av-radius: 0.5rem;        /* controls: buttons, inputs */
+  --av-radius-card: 1rem;    /* surfaces: cards, modals */
+  --av-sidebar-w: 16rem;    /* expanded sidebar width */
+  --av-card-pad: 1.25rem;    /* card body padding */
+  --av-page-gap: 1.5rem;     /* spacing between page blocks */
+  --av-border-subtle: #e2e8f0;
+}
+[data-theme='dark'] { --av-border-subtle: #1e293b; }
+[data-theme='midnight'] { --av-border-subtle: #1f2c47; }
+[data-theme='graphite'] { --av-border-subtle: #2e2e2e; }
+[data-theme='tidal'] { --av-border-subtle: #16323c; }
+
+/* Radius levels */
+[data-radius='none'] { --av-radius: 0rem; --av-radius-card: 0rem; }
+[data-radius='sharp'] { --av-radius: 0.25rem; --av-radius-card: 0.375rem; }
+[data-radius='standard'] { --av-radius: 0.5rem; --av-radius-card: 0.75rem; }
+[data-radius='rounded'] { --av-radius: 0.75rem; --av-radius-card: 1.25rem; }
+/* Button appearance (pill overrides the radius level for controls) */
+[data-button='pill'] { --av-radius: 999px; }
+
+/* Sidebar width levels */
+[data-sidebar-width='narrow'] { --av-sidebar-w: 13.5rem; }
+[data-sidebar-width='wide'] { --av-sidebar-w: 19rem; }
+
+/* UI density levels */
+[data-density='compact'] { --av-card-pad: 0.875rem; --av-page-gap: 1rem; }
+[data-density='comfortable'] { --av-card-pad: 1.25rem; --av-page-gap: 1.5rem; }
+[data-density='spacious'] { --av-card-pad: 1.625rem; --av-page-gap: 1.9rem; }
+
+/* Table row density (DataTable opt-in via .av-table) */
+[data-table='compact'] .av-table td { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+[data-table='comfortable'] .av-table td { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+[data-table='spacious'] .av-table td { padding-top: 0.8rem; padding-bottom: 0.8rem; }
+
+/* Card style levels */
+[data-card='outlined'] .av-card { box-shadow: none; border: 1px solid var(--av-border-subtle); }
+[data-card='flat'] .av-card { box-shadow: none; border: 1px solid transparent; }
+
+/* Motion preferences — standard reduced-motion pattern. */
+[data-animations='off'] *,
+[data-reduced-motion='true'] * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+[data-animations='minimal'] * {
+  transition-duration: 120ms !important;
+  animation-duration: 150ms !important;
+}
+
+/* Focus (distraction-free) mode — hides navigation chrome, narrows the
+   reading column. Applied via data-focus on <html>. */
+[data-focus='true'] [data-av-sidebar],
+[data-focus='true'] [data-av-rail],
+[data-focus='true'] [data-av-topnav],
+[data-focus='true'] [data-av-panel] { display: none !important; }
+[data-focus='true'] [data-av-main] { padding-left: 0 !important; max-width: 76rem; }
+
+/* Right-panel width is set inline via --av-panel-w by the store. */

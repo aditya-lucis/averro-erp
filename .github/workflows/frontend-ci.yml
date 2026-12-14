@@ -1,0 +1,67 @@
+name: frontend-ci
+
+on:
+  pull_request:
+    paths: ['frontend/**', '.github/workflows/frontend-ci.yml']
+  push:
+    branches: [main]
+    paths: ['frontend/**', '.github/workflows/frontend-ci.yml']
+
+defaults:
+  run:
+    working-directory: frontend
+
+jobs:
+  frontend-gates:
+    name: Typecheck / Lint / Unit / Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install (from lockfile)
+        run: npm ci
+      - name: Typecheck (vue-tsc strict)
+        run: npm run typecheck
+      - name: Lint (0 errors required)
+        run: npm run lint
+      - name: Unit tests (Vitest)
+        run: npm run test:unit
+      - name: Production build (vue-tsc + vite)
+        run: npm run build
+
+  frontend-e2e:
+    name: E2E (Playwright / Chromium)
+    runs-on: ubuntu-latest
+    needs: frontend-gates
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install (from lockfile)
+        run: npm ci
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: E2E journeys
+        run: npm run test:e2e
+
+# ---------------------------------------------------------------------------
+# Backend job insertion points (append at backend kickoff — do NOT add empty
+# scaffolding now). Planned per docs/engineering/TOOLCHAIN.md §3:
+#   backend-gates:
+#     - uv sync --frozen
+#     - ruff check app
+#     - mypy app
+#     - import-linter (bounded contexts — CI error, blocks merge)
+#     - pytest: unit + integration with real PostgreSQL (testcontainers),
+#       incl. the 100-pattern tenant isolation suite and the 10 mandatory
+#       transaction test scenarios (docs/database/DATABASE_TRANSACTION_STANDARDS.md §12)
+#     - alembic upgrade head + downgrade check on a scratch database
+#     - OpenAPI schema export + contract diff vs contracts/openapi/
+# ---------------------------------------------------------------------------

@@ -1,0 +1,217 @@
+/* =====================================================================
+   AVERRO ERP SUITE — Theme presets (generated design source)
+   ---------------------------------------------------------------------
+   Architecture: each preset overrides the palette CSS variables that
+   Tailwind 4 utilities reference at runtime (`bg-slate-900` compiles to
+   `background-color: var(--color-slate-900)`). Switching `data-theme`
+   on <html> therefore re-themes the ENTIRE application without
+   touching component code.
+
+   Neutral ramp role model (verified against Tailwind's own slate ramp):
+   · LIGHT themes: 50 subtle fill · 100 page bg · 200/300 borders ·
+     400 muted icons · 500–900 text ramp · 950 deepest neutral.
+   · DARK themes: 50 subtle fill · 100–300 light text on dark ·
+     400/500 muted text on dark · 600 fine print · 700 dark border ·
+     800 raised surface · 900 card surface · 950 page bg.
+
+   `gold` (brand secondary) is intentionally constant across presets —
+   it is the Averro brand accent. Custom themes may override it.
+   `data-theme="custom"` is applied at runtime via inline variables
+   (src/theme/custom.ts) and has no static block.
+
+   Contrast is enforced by tests/unit/theme-engine.spec.ts (WCAG AA).
+   ===================================================================== */
+
+/* ── light (Averro Navy — product default) ─────────────────────────── */
+[data-theme='light'] {
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+  --color-accent: #cfa84b;
+}
+
+/* ── dark (Slate — current dark mode, self-contained) ───────────────── */
+[data-theme='dark'] {
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+  --color-accent: #e0c26a;
+}
+
+/* ── midnight (deep blue-black) ─────────────────────────────────────── */
+[data-theme='midnight'] {
+  --color-slate-50: #101a2e;
+  --color-slate-100: #dbe4f5;
+  --color-slate-200: #c3cfe6;
+  --color-slate-300: #a5b5d4;
+  --color-slate-400: #8fa0c4;
+  --color-slate-500: #6b7da3;
+  --color-slate-600: #4f618a;
+  --color-slate-700: #1f2c47;
+  --color-slate-800: #162238;
+  --color-slate-900: #0d1526;
+  --color-slate-950: #070b14;
+  --color-primary-50: #131f38;
+  --color-primary-100: #16264a;
+  --color-primary-200: #1d3160;
+  --color-primary-300: #7ea6f0;
+  --color-primary-400: #5c8ae8;
+  --color-primary-500: #4a7ad4;
+  --color-primary-600: #3a6ac8;
+  --color-primary-700: #3059b0;
+  --color-primary-800: #2a4a94;
+  --color-primary-900: #1e3569;
+  --color-primary-950: #131f38;
+  --color-accent: #e0c26a;
+}
+
+/* ── ocean (light, cool cyan) ───────────────────────────────────────── */
+[data-theme='ocean'] {
+  --color-slate-50: #f3f8fa;
+  --color-slate-100: #e9f3f6;
+  --color-slate-200: #d3e5ea;
+  --color-slate-300: #b3d0d9;
+  --color-slate-400: #7fa5b3;
+  --color-slate-500: #4e7180;
+  --color-slate-600: #43677a;
+  --color-slate-700: #355362;
+  --color-slate-800: #23404d;
+  --color-slate-900: #16303c;
+  --color-slate-950: #0b1c24;
+  --color-primary-50: #ecf7fa;
+  --color-primary-100: #d3edf5;
+  --color-primary-200: #a7dbec;
+  --color-primary-300: #6cc2dd;
+  --color-primary-400: #38a6c9;
+  --color-primary-500: #2287ad;
+  --color-primary-600: #1c6f92;
+  --color-primary-700: #185d7a;
+  --color-primary-800: #144a63;
+  --color-primary-900: #10374a;
+  --color-primary-950: #0a2532;
+  --color-accent: #cfa84b;
+}
+
+/* ── forest (light, green) ──────────────────────────────────────────── */
+[data-theme='forest'] {
+  --color-slate-50: #f4f8f4;
+  --color-slate-100: #eaf2ea;
+  --color-slate-200: #d6e5d6;
+  --color-slate-300: #b7ceba;
+  --color-slate-400: #86a88e;
+  --color-slate-500: #4f6b57;
+  --color-slate-600: #4a6a53;
+  --color-slate-700: #3a5542;
+  --color-slate-800: #28402f;
+  --color-slate-900: #1a3221;
+  --color-slate-950: #0d1f13;
+  --color-primary-50: #edf7ef;
+  --color-primary-100: #d7ecd9;
+  --color-primary-200: #aed9b5;
+  --color-primary-300: #7bc289;
+  --color-primary-400: #4ba761;
+  --color-primary-500: #2f8a48;
+  --color-primary-600: #237039;
+  --color-primary-700: #1d5c2f;
+  --color-primary-800: #174a27;
+  --color-primary-900: #113a20;
+  --color-primary-950: #0a2715;
+  --color-accent: #cfa84b;
+}
+
+/* ── graphite (dark, neutral gray) ──────────────────────────────────── */
+[data-theme='graphite'] {
+  --color-slate-50: #131313;
+  --color-slate-100: #e2e2e2;
+  --color-slate-200: #c8c8c8;
+  --color-slate-300: #a8a8a8;
+  --color-slate-400: #8f8f8f;
+  --color-slate-500: #747474;
+  --color-slate-600: #565656;
+  --color-slate-700: #2e2e2e;
+  --color-slate-800: #222222;
+  --color-slate-900: #161616;
+  --color-slate-950: #0a0a0a;
+  --color-primary-50: #1a2432;
+  --color-primary-100: #1e2b3f;
+  --color-primary-200: #263853;
+  --color-primary-300: #9db8d9;
+  --color-primary-400: #7aa0c9;
+  --color-primary-500: #5e8bb8;
+  --color-primary-600: #4a77a5;
+  --color-primary-700: #3e658c;
+  --color-primary-800: #325172;
+  --color-primary-900: #243c55;
+  --color-primary-950: #17273a;
+  --color-accent: #e0c26a;
+}
+
+/* ── sandstone (light, warm) ────────────────────────────────────────── */
+[data-theme='sandstone'] {
+  --color-slate-50: #faf8f2;
+  --color-slate-100: #f5f1e8;
+  --color-slate-200: #e8e1d2;
+  --color-slate-300: #d6ccb6;
+  --color-slate-400: #a89e86;
+  --color-slate-500: #6f6755;
+  --color-slate-600: #5f584a;
+  --color-slate-700: #4a443a;
+  --color-slate-800: #36312a;
+  --color-slate-900: #26221d;
+  --color-slate-950: #171411;
+  --color-primary-50: #faf3ec;
+  --color-primary-100: #f3e4d4;
+  --color-primary-200: #e5c8ac;
+  --color-primary-300: #d3a677;
+  --color-primary-400: #c0854a;
+  --color-primary-500: #a86a33;
+  --color-primary-600: #8c562a;
+  --color-primary-700: #744724;
+  --color-primary-800: #5c391e;
+  --color-primary-900: #452c18;
+  --color-primary-950: #2e1d10;
+  --color-accent: #cfa84b;
+}
+
+/* ── tidal (dark teal) ──────────────────────────────────────────────── */
+[data-theme='tidal'] {
+  --color-slate-50: #0c1c22;
+  --color-slate-100: #d9e8ec;
+  --color-slate-200: #bfd6dc;
+  --color-slate-300: #9fbec7;
+  --color-slate-400: #84a8b2;
+  --color-slate-500: #688d98;
+  --color-slate-600: #4c6f7a;
+  --color-slate-700: #16323c;
+  --color-slate-800: #10262e;
+  --color-slate-900: #0a1b21;
+  --color-slate-950: #041014;
+  --color-primary-50: #0c333a;
+  --color-primary-100: #0e3d45;
+  --color-primary-200: #14535c;
+  --color-primary-300: #5fd4c8;
+  --color-primary-400: #38c2b4;
+  --color-primary-500: #26a598;
+  --color-primary-600: #1f8a7e;
+  --color-primary-700: #17705f;
+  --color-primary-800: #115a4d;
+  --color-primary-900: #0d443a;
+  --color-primary-950: #093029;
+  --color-accent: #e0c26a;
+}

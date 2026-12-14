@@ -1,0 +1,18 @@
+{
+  "name": "Averro ERP Suite",
+  "short_name": "Averro",
+  "description": "Averro ERP Suite — Where Wisdom Drives Business",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1e3f",
+  "theme_color": "#0f1e3f",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/brand/averro-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
