@@ -13,6 +13,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app import __version__
@@ -62,6 +63,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = None
     app.state.session_factory = None
 
+    # CORS first, then the correlation middleware: the last one added is the
+    # outermost, so preflight responses carry an X-Request-ID too. Origins come
+    # from settings (never a wildcard) and X-Request-ID is exposed so the
+    # browser can read it for support correlation (frontend/src/api/http.ts).
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=resolved.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        expose_headers=["X-Request-ID"],
+    )
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
     app.include_router(api_v1_router, prefix=base_path)

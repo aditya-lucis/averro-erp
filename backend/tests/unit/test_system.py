@@ -60,3 +60,29 @@ def test_openapi_document_is_served(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json()["info"]["title"] == "Averro ERP Suite API"
+
+
+def test_cors_preflight_allows_the_frontend_origin(client: TestClient) -> None:
+    response = client.options(
+        HEALTH_URL,
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+def test_cors_response_exposes_origin_and_request_id(client: TestClient) -> None:
+    response = client.get(HEALTH_URL, headers={"Origin": "http://localhost:3000"})
+
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert "X-Request-ID" in response.headers["access-control-expose-headers"]
+
+
+def test_cors_rejects_an_unlisted_origin(client: TestClient) -> None:
+    response = client.get(HEALTH_URL, headers={"Origin": "http://evil.example"})
+
+    assert "access-control-allow-origin" not in response.headers

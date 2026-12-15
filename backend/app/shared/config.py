@@ -47,10 +47,21 @@ class Settings(BaseSettings):
     # --- Redis (cache, locks, rate limiting) --------------------------------
     redis_url: str = "redis://localhost:6379/0"
 
+    # --- CORS (browser origin allowlist) ------------------------------------
+    # Comma-separated. The Vite dev server runs on :3000; each environment lists
+    # its explicit origins. Never a wildcard: credentials are allowed, and
+    # ``*`` would be rejected by browsers in that case.
+    cors_allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+
     @property
     def api_base_path(self) -> str:
         """Versioned mount path, e.g. ``/api/v1`` (ADR-029 versioning)."""
         return f"{self.api_prefix.rstrip('/')}/{self.api_version.strip('/')}"
+
+    @property
+    def cors_origins(self) -> list[str]:
+        """Parse the CORS allowlist, dropping blank entries."""
+        return [origin.strip() for origin in self.cors_allowed_origins.split(",") if origin.strip()]
 
     @property
     def is_production(self) -> bool:
