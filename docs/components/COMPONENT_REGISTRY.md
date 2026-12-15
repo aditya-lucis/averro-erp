@@ -245,8 +245,8 @@ is device-only (no fake cross-device sync).
 | `charts/{Bar,Line,Doughnut}Chart.vue` | Chart.js wrappers used by dashboard/BI | S1 | e2e (dashboards/BI) |
 
 **Feature flags:** Admin UI page exists (`admin/pages/FeatureFlags.vue`, S2 demo) —
-no backend feature-flag service is approved yet; treat as presentation until an ADR
-defines the mechanism.
+the backend foundation scaffold has no feature-flag service, and none is approved yet;
+treat this page as presentation until an ADR defines the mechanism.
 
 ---
 

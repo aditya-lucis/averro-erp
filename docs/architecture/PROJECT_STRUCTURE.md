@@ -8,9 +8,9 @@ Stage 4 (docs 01–03, ADR-040), Stage 5 (§4 workstreams), Stage 6 (AR-001…AR
 
 ## 1. Why a Polyglot Monorepo
 
-**Decision: single repository (monorepo) containing `frontend/` (TypeScript/Vue) and,
-when backend implementation is approved, `backend/` (Python/FastAPI) plus shared
-engineering assets (`docs/`, `contracts/`, `.github/`, `scripts/`).**
+**Decision: single repository (monorepo) containing `frontend/` (TypeScript/Vue) and
+`backend/` (Python/FastAPI) plus shared engineering assets (`docs/`, `contracts/`,
+`.github/`, `scripts/`).**
 
 Justification grounded in the approved documentation:
 
@@ -50,9 +50,9 @@ averro-erp-suite/
 ├── .gitignore                    # Polyglot ignores (node, python, build, secrets)
 ├── .github/
 │   ├── copilot-instructions.md   # Agent adapter
-│   └── workflows/frontend-ci.yml # Validated frontend gates (typecheck/lint/unit/build)
+│   └── workflows/                # frontend-ci.yml + backend-ci.yml (both validated)
 ├── frontend/                     # ★ THE APPROVED APPLICATION (Vue 3 + TS + Tailwind 4)
-│   ├── src/                      # 240 source files — see §4 below
+│   ├── src/                      # 240 source files — see §3 below
 │   ├── tests/unit/               # 11 Vitest specs — 185 tests
 │   ├── tests/e2e/                # 5 Playwright specs — 22 journeys
 │   ├── docs/                     # 8 implementation documents (architecture, theme,
@@ -63,8 +63,14 @@ averro-erp-suite/
 │   ├── .env.example              # Frontend vars (VITE_*) — mock/http mode
 │   ├── eslint.config.js / tsconfig.json / vite.config.ts / playwright.config.ts
 │   └── AVERRO_{QA_AUDIT_REPORT,SECURITY_AUDIT,TEST_REPORT,RELEASE_NOTES}.md
+├── backend/                      # ★ FASTAPI FOUNDATION (Issue #1 / PR #5) — see §4
+│   ├── app/                      #   api / application / domain / infrastructure / shared
+│   ├── migrations/               #   Alembic (baseline 0001; ERP schema not started)
+│   ├── tests/                    #   pytest — 10 tests (health, correlation, errors, CORS)
+│   ├── pyproject.toml + uv.lock  #   Python 3.12 pinned via uv
+│   └── README.md
 ├── contracts/
-│   └── README.md                 # API contract boundary + gap register (no backend yet)
+│   └── README.md                 # API contract boundary + gap register (runtime OpenAPI; artifact pending)
 ├── docs/                         # Engineering documentation (this package)
 │   ├── README.md                 # Documentation map
 │   ├── architecture/             # SYSTEM_OVERVIEW.md · PROJECT_STRUCTURE.md (this file)
@@ -82,10 +88,10 @@ averro-erp-suite/
 └── AVERRO_PACKAGE_VALIDATION_REPORT.md
 ```
 
-**Rule: no empty directories.** A directory appears when its first real file lands.
-That is why there is no `backend/`, `infrastructure/`, or `tests/integration/` today —
-their planned shapes are documented below so the first implementation PR creates them
-correctly, without scaffolding placeholder trees.
+**Rule: no empty directories.** A directory appears when its first real file lands —
+the backend foundation scaffold (`backend/`) now exists on that basis, while
+`infrastructure/` and `tests/integration/` remain absent until their first real files
+land. Their planned shapes are documented below.
 
 ---
 
@@ -147,10 +153,12 @@ presentation state.
 
 ---
 
-## 4. Future Backend Structure (when implementation is approved)
+## 4. Backend Structure (foundation in place; ERP domain pending)
 
-Per ADR-012/022/040 and Stage 4 docs 01–02. **This is a plan, not existing code.**
-Create these directories only when their first file arrives.
+Per ADR-012/022/040 and Stage 4 docs 01–02. The `backend/` skeleton (app layers,
+Alembic migrations, pytest suite) exists as the foundation scaffold (Issue #1 / PR #5);
+the bounded-context packages matching the 13 contexts and the ERP domain arrive with
+their first feature. Create new directories only when their first file arrives.
 
 ```
 backend/

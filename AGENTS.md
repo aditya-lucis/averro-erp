@@ -8,7 +8,11 @@
 
 **Product:** Averro ERP Suite — *"Where Wisdom Drives Business"*
 **Package version:** Fullstack Foundation v1.0.0 (2026-12-14)
-**Status of this package:** Approved frontend + engineering foundation. **No backend code exists yet.**
+**Status of this package:** Approved frontend + engineering foundation, plus a
+**backend foundation scaffold** — FastAPI composition root, layered package skeleton,
+RFC 7807 + `AVG-*` error catalog, health/readiness, tenant-context plumbing, async DB
+session layer, Alembic baseline, and backend CI (Issue #1 / PR #5).
+**No ERP domain, database schema, or committed OpenAPI contract exists yet.**
 
 ---
 
@@ -135,15 +139,20 @@ averro-erp-suite/
 ├── CLAUDE.md                  ← adapter (references AGENTS.md)
 ├── .github/
 │   ├── copilot-instructions.md
-│   └── workflows/frontend-ci.yml   ← typecheck + lint + unit + build (validated)
-├── frontend/                  ← the approved Vue 3 application (only code today)
+│   └── workflows/                  ← frontend-ci.yml + backend-ci.yml (both validated)
+├── frontend/                  ← the approved Vue 3 application
 │   ├── src/                   240 files — see frontend/docs/ & registry
 │   ├── tests/unit/            11 spec files, 185 tests (Vitest)
 │   ├── tests/e2e/             5 spec files, 22 journeys (Playwright)
 │   ├── docs/                  8 implementation documents
 │   ├── package.json + package-lock.json
 │   └── .env.example           safe placeholders only
-├── contracts/                 ← API contract boundary (OpenAPI when backend exists)
+├── backend/                   ← FastAPI foundation scaffold (Issue #1 / PR #5)
+│   ├── app/{api,application,domain,infrastructure,shared}/…  (no ERP domain yet)
+│   ├── migrations/            Alembic (baseline 0001; ERP schema not started)
+│   ├── tests/                 pytest — 10 tests (health, correlation, errors, CORS)
+│   └── pyproject.toml + uv.lock
+├── contracts/                 ← API contract boundary (OpenAPI served at runtime; artifact pending)
 ├── docs/                      ← engineering documentation (this package)
 │   ├── architecture/          SYSTEM_OVERVIEW, PROJECT_STRUCTURE, DOCUMENTATION_TRACEABILITY
 │   ├── engineering/          TOOLCHAIN, GITHUB_WORKFLOW
@@ -159,10 +168,11 @@ averro-erp-suite/
 └── AVERRO_PACKAGE_VALIDATION_REPORT.md
 ```
 
-**Future backend layout** (when approved, per `docs/architecture/PROJECT_STRUCTURE.md`):
-`backend/app/{api,application,domain,infrastructure}/…` with `backend/migrations/`
-(Alembic), domain packages matching the 13 bounded contexts. **Do not create empty
-backend directories now** — directories become real only when their first file lands.
+**Backend layout** (per `docs/architecture/PROJECT_STRUCTURE.md` §4): the foundation
+scaffold is real — `backend/app/{api,application,domain,infrastructure,shared}/…` with
+`backend/migrations/` (Alembic baseline). Domain packages matching the 13 bounded
+contexts arrive with their first ERP feature. **Directories still earn their existence**
+— no empty placeholder trees.
 
 ### 4.1 Naming Conventions
 
@@ -395,8 +405,14 @@ effective-dated configuration.**
   - `npm run test:unit` — Vitest: **185 tests / 11 files** (2026-12-14 run: all pass)
   - `npm run test:e2e` — Playwright/Chromium: **22 journeys / 5 files** (all pass)
   - `npm run build` — production build must succeed
+- **Backend today** (foundation only — `.github/workflows/backend-ci.yml`):
+  - `uv run ruff check .` + `uv run ruff format --check .` — 0 issues
+  - `uv run mypy app` — strict mode, 0 errors
+  - `uv run lint-imports` — layer contracts kept (api → application → infrastructure → domain)
+  - `uv run pytest` — 10 tests (health, correlation id, RFC 7807 errors, CORS)
+  - `uv run alembic upgrade head` / `downgrade base` — baseline verified in CI
 - Property-based tests for financial invariants (journal balance, FIFO consumption,
-  WAC convergence, effective 11% VAT, PPh 21 TER) are gate criteria once backend exists.
+  WAC convergence, effective 11% VAT, PPh 21 TER) are gate criteria once backend ERPs land.
 - Real-PostgreSQL integration tests are **mandatory** for transaction, locking,
   isolation, RLS, and constraint behavior — mocks/SQLite are insufficient (Stage 2 TC-INT).
 - Every critical transactional use case needs tests for: commit, rollback,
@@ -468,17 +484,19 @@ registry/docs updated, no new lint errors, e2e journeys still pass.
 | Area | Status |
 |---|---|
 | Frontend (8 modules + Wisdom + Admin + personalization engine) | Implemented, approved; all gates green 2026-12-14 (typecheck 0 err, lint 0 err, unit 185/185, e2e 22/22, build OK) |
-| Backend (FastAPI, domain, DB) | **Not started** — structure & standards prepared in this package |
-| Database schema/migrations | **Not started** — ERD design exists in Stage 4 docs (160 entities) |
-| API contracts (OpenAPI) | **Not started** — conventions fixed, gap register in `contracts/README.md` |
-| CI/CD | Frontend CI workflow included; full pipeline defined in TOOLCHAIN.md (pending repo setup) |
+| Backend foundation scaffold (FastAPI app, config, `AVG-*` errors, health/readiness, tenant context, DB session) | Scaffolded — Issue #1 / PR #5; gates green 2026-12-15 (ruff 0, mypy 0, lint-imports 2 kept, pytest 10/10, Alembic baseline up/down) |
+| Backend ERP domain (finance, inventory, procurement, …) | **Not started** — bounded-context packages arrive with their first feature |
+| Database schema/migrations | **Baseline only** — Alembic no-op revision `0001`; ERP schema (≈160 entities) not started |
+| API contracts (OpenAPI) | **Runtime only** — `/api/v1/openapi.json` served; committed artifact + schema-diff CI pending (`contracts/README.md`) |
+| CI/CD | `frontend-ci.yml` + `backend-ci.yml` both validated on PRs; full pipeline defined in TOOLCHAIN.md |
 | Open governance items | 8 ADRs Proposed (ADR-015, 034–039, 044); Stage-6 conditions K-1..K-7; open decisions UD-01..UD-17 — see `docs/decisions/ADR-REGISTER.md` |
 
-**When you start backend work**: read `docs/architecture/PROJECT_STRUCTURE.md`,
+**When you start ERP backend work**: read `docs/architecture/PROJECT_STRUCTURE.md`,
 `docs/database/DATABASE_TRANSACTION_STANDARDS.md`, and `docs/api/API_INTEGRATION_GUIDELINES.md`
-first, then follow §6 of this file (plan → issue → approval → implement).
+first, then follow §6 of this file (plan → issue → approval → implement). The foundation
+in `backend/` is the place to extend — do not restructure it without an ADR.
 
 ---
 
-*Constitution version 1.0.0 — 2026-12-14. Changes to this file require an ADR-class
-decision and user approval.*
+*Constitution version 1.0.1 — 2026-12-15 (baseline sync after the backend foundation;
+user-approved). Changes to this file require an ADR-class decision and user approval.*

@@ -130,18 +130,24 @@ wired into the GitHub workflow (plan section + PR rules).
 
 ## 8. Known Limitations (disclosed, not hidden)
 
-1. **Backend does not exist** — this package is preparation only: structure,
-   contracts, standards, constitution. No FastAPI/PostgreSQL code is included, and
-   none was pretended.
-2. **HTTP mode untested end-to-end** — no backend to run against; the axios path is
-   unit-verified for error normalization and the mock adapter flow-tests the same
-   contract (15 tests).
+> **Post-package update (2026-12-15):** an approved **backend foundation scaffold**
+> landed after this v1.0.0 validation run (Issue #1 / PR #5). Items 1–4 below are
+> annotated with the current state; the v1.0.0 frontend evidence is unchanged.
+
+1. **Backend foundation exists; ERP domain does not** — the scaffold (FastAPI
+   composition root, layered packages, RFC 7807 `AVG-*` errors, health/readiness,
+   tenant context, async DB session, Alembic baseline, CI) is real and gate-green
+   (2026-12-15). **No ERP domain, database schema, or committed OpenAPI artifact yet.**
+2. **HTTP mode now exercised end-to-end** — the frontend↔backend CORS path was smoke
+   tested against the running scaffold (preflight + `X-Request-ID` correlation);
+   ERP endpoint coverage still pending the first domain feature.
 3. **Contract gaps registered, not implemented** — personalization endpoints are the
-   only frontend-specified server contracts; OpenAPI arrives with the backend
-  (`contracts/README.md`).
-4. **CI workflow not yet executed on GitHub** — steps mirror the exact locally
-   verified commands; the repo itself is not yet pushed (GitHub access absent in
-   this environment — per the constitution, no issue/PR creation was simulated).
+   only frontend-specified server contracts; the scaffold serves OpenAPI at runtime
+   (`/api/v1/openapi.json`) but no committed schema or ERP endpoints exist
+   (`contracts/README.md`).
+4. **CI now executed on GitHub** — the repo is pushed; `frontend-ci.yml` and
+   `backend-ci.yml` run on PRs (e.g. PR #5). Both workflows mirror the locally
+   verified commands.
 5. **8 ADRs remain Proposed** (ADR-015, 034–039, 044) + Stage-6 conditions K-1…K-7
    open — listed with ratification deadlines in the ADR register; none were treated
    as accepted.
