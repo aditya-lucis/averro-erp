@@ -1,0 +1,35 @@
+# import-linter contracts - enforce the one-way layer dependencies of the
+# modular monolith (AGENTS.md §2, Stage 2 §10.6). Boundary violations block
+# merge (CI error, never a warning).
+#
+# Layers are listed top -> bottom. A module may import modules below it,
+# never above it. `app.domain` is at the very bottom so the domain layer
+# stays framework-free and imports no other application layer.
+
+[importlinter]
+root_package = app
+# Required because the domain-independence contract forbids *external* modules
+# (fastapi, sqlalchemy, alembic) from being imported by app.domain.
+include_external_packages = True
+
+[importlinter:contract:layered-architecture]
+name = Layered architecture (api -> application -> infrastructure -> domain)
+type = layers
+layers =
+    app.api
+    app.application
+    app.infrastructure
+    app.domain
+
+[importlinter:contract:domain-independence]
+name = Domain layer is framework- and application-independent
+type = forbidden
+source_modules =
+    app.domain
+forbidden_modules =
+    app.api
+    app.application
+    app.infrastructure
+    fastapi
+    sqlalchemy
+    alembic
