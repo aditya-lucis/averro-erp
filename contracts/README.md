@@ -1,9 +1,11 @@
 # contracts/ — API Contract Boundary
 
-**Current state: NO backend and NO OpenAPI schema exist yet.** This directory is
-the reserved home for the FastAPI-generated OpenAPI artifacts (ADR-029: OpenAPI is
-the single API contract, 6-month deprecation policy). It will be populated at
-backend kickoff — `contracts/openapi/openapi.json` + a versioned changelog.
+**Current state: a backend foundation scaffold exists (Issue #1 / PR #5) and serves
+OpenAPI at runtime (`/api/v1/openapi.json`), but no schema artifact is committed yet.**
+This directory is the reserved home for the FastAPI-generated OpenAPI artifacts
+(ADR-029: OpenAPI is the single API contract, 6-month deprecation policy). It will be
+populated at the first ERP endpoint — `contracts/openapi/openapi.json` + a versioned
+changelog.
 
 ## Rules
 
@@ -24,7 +26,7 @@ backend kickoff — `contracts/openapi/openapi.json` + a versioned changelog.
 
 | # | Gap | Consumer today | Owner when implemented |
 |---|-----|-----------------|------------------------|
-| 1 | No OpenAPI schema (backend not started; design source = Stage 4 doc 05) | — | Backend kickoff PR |
+| 1 | No committed OpenAPI schema (foundation serves `/api/v1/openapi.json` at runtime; no ERP endpoints yet; design source = Stage 4 doc 05) | — | First ERP endpoint PR |
 | 2 | Personalization endpoints: `GET/PUT iam/users/me/preferences` (`{preferences}` envelope), `GET iam/companies/{id}/preferences` — the only frontend-specified server contracts (adapter implemented, `scope:'server'` pending) | `frontend/src/personalization/adapter.ts` | IAM domain |
 | 3 | Server-side report/CSV file endpoints (frontend exports are client-side via `utils/export.ts`) | `DocumentListPage`, reports | FIN/BI domains |
 | 4 | Feature-flag service (admin page is presentational demo; mechanism requires an ADR) | `admin/pages/FeatureFlags.vue` | Platform |

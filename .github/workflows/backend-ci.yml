@@ -1,0 +1,77 @@
+name: backend-ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend gates (ruff · mypy · import-linter · pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: averro_app
+          POSTGRES_PASSWORD: change-me
+          POSTGRES_DB: averro_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U averro_app -d averro_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+asyncpg://averro_app:change-me@localhost:5432/averro_test
+      ENVIRONMENT: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies (locked)
+        run: uv sync --frozen
+
+      - name: Lint (ruff)
+        run: uv run ruff check .
+
+      - name: Format check (ruff)
+        run: uv run ruff format --check .
+
+      - name: Type check (mypy, strict)
+        run: uv run mypy
+
+      - name: Architecture boundaries (import-linter)
+        run: uv run lint-imports
+
+      - name: Unit tests (pytest)
+        run: uv run pytest -q
+
+      - name: Migrations up and down
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base

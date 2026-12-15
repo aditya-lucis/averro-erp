@@ -50,7 +50,9 @@ report.**
 - [ ] `.git/` history, `.env`, `.env.local`, any real credentials, LLM keys.
 - [ ] OS junk (`.DS_Store`), IDE dirs, temporary artifacts, `scripts/extracted-docs/`
       style working folders.
-- [ ] No backend scaffolding pretending to be implemented code.
+- [ ] No backend code pretending to be an ERP implementation. The `backend/`
+      foundation scaffold (health/readiness, RFC 7807 errors, Alembic baseline, CI)
+      is real and may ship; it must never be described as ERP domain functionality.
 
 ## 5. Integrity & Reproducibility
 

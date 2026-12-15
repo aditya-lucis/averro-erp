@@ -1,9 +1,10 @@
 # TOOLCHAIN — Approved Engineering Tools & Usage Policy
 
-**Status legend:** ✅ Configured & verified · 🟡 Selected, not yet configured (no backend
-code yet) · ⚪ To be evaluated with justification.
+**Status legend:** ✅ Configured & verified · 🟡 Selected, not yet configured · ⚪ To be
+evaluated with justification.
 Verified commands and results in this document were executed in this packaging run
-(2026-12-14) unless marked otherwise. **Never report a tool result you did not run.**
+(2026-12-14) or the backend foundation run (2026-12-15) unless marked otherwise.
+**Never report a tool result you did not run.**
 
 ---
 
@@ -12,20 +13,20 @@ Verified commands and results in this document were executed in this packaging r
 | # | Capability | Tool (this repo) | Status |
 |---|---|---|---|
 | 1 | Version control (Git) | git | ✅ |
-| 2 | GitHub repo & issue management | GitHub + `gh` CLI | 🟡 repo setup pending |
-| 3 | Dependency management w/ lockfiles | npm + `package-lock.json` (Python: `uv` + lock, when backend starts) | ✅ / 🟡 |
-| 4 | Automated code formatting | Prettier-style via ESLint rules (frontend); ruff-format (backend, planned) | ✅ (lint) |
-| 5 | Static analysis & linting | ESLint 9 (flat config) + typescript-eslint; ruff (backend, planned) | ✅ / 🟡 |
-| 6 | Type checking | vue-tsc (strict); mypy --strict (backend, planned) | ✅ / 🟡 |
-| 7 | Unit testing | Vitest 3 + @vue/test-utils (jsdom); pytest (planned) | ✅ / 🟡 |
-| 8 | Integration testing | pytest + testcontainers (PostgreSQL) — planned with backend | 🟡 |
+| 2 | GitHub repo & issue management | GitHub + `gh` CLI | ✅ |
+| 3 | Dependency management w/ lockfiles | npm + `package-lock.json`; `uv` + `uv.lock` | ✅ / ✅ |
+| 4 | Automated code formatting | Prettier-style via ESLint rules; `ruff format` | ✅ / ✅ |
+| 5 | Static analysis & linting | ESLint 9 (flat config) + typescript-eslint; `ruff` | ✅ / ✅ |
+| 6 | Type checking | vue-tsc (strict); `mypy --strict` | ✅ / ✅ |
+| 7 | Unit testing | Vitest 3 + @vue/test-utils (jsdom); `pytest` | ✅ / ✅ |
+| 8 | Integration testing | pytest + testcontainers (PostgreSQL) — pending first ERP feature | 🟡 |
 | 9 | E2E testing | Playwright (Chromium) | ✅ |
-| 10 | DB migration management | Alembic (planned with backend) | 🟡 |
-| 11 | DB transaction testing | pytest + real PostgreSQL + Hypothesis (property-based) — planned | 🟡 |
-| 12 | API contract validation | OpenAPI (FastAPI-generated) + schema-diff CI — planned | 🟡 |
-| 13 | Security & dependency auditing | `npm audit`; pip-audit/SBOM (planned) | ✅ (npm) / 🟡 |
+| 10 | DB migration management | Alembic (baseline `0001`) | ✅ |
+| 11 | DB transaction testing | pytest + real PostgreSQL + Hypothesis (property-based) — pending ERP domain | 🟡 |
+| 12 | API contract validation | OpenAPI (FastAPI-generated, served at runtime) + schema-diff CI — pending | 🟡 |
+| 13 | Security & dependency auditing | `npm audit`; pip-audit/SBOM (pending) | ✅ (npm) / 🟡 |
 | 14 | Production build verification | `npm run build` (vue-tsc + vite) | ✅ |
-| 15 | CI/CD validation | `.github/workflows/frontend-ci.yml` | 🟡 (file ready, repo pending) |
+| 15 | CI/CD validation | `.github/workflows/{frontend,backend}-ci.yml` | ✅ (validated on PRs) |
 | 16 | Documentation & ADR tracking | `docs/` + ADR register | ✅ |
 
 ---
@@ -93,16 +94,17 @@ px), `perf-audit*.mjs` (duplicate requests, bundle), `settings-smoke.mjs`
 
 ---
 
-## 3. Backend Toolchain (🟡 selected, configured when backend work is approved)
+## 3. Backend Toolchain (✅ configured in `backend/`, Issue #1 / PR #5)
 
-> Selection policy: one tool per job, justified; inspected against the approved stack
+> Selection policy: one tool per job, justified against the approved stack
 > (Python 3.12+, FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL 16+, Redis, Celery —
-> ADR-012/021/022). Nothing here is installed yet — no premature scaffolding.
+> ADR-012/021/022). The rows below are installed and green in the foundation scaffold;
+> integration tooling (testcontainers, Hypothesis) arrives with its first feature.
 
 | Tool | Job | Why Averro needs it | Commands (when configured) | Alternatives & notes |
 |---|---|---|---|---|
 | **Python 3.12+** | runtime | Approved stack (ADR-012); one language with AI stack | `python --version` | — |
-| **uv** | dependency + venv management, lockfile | Fast, lockfile-native (`uv.lock`); keeps CI deterministic like npm ci | `uv sync`, `uv lock`, `uv run pytest` | poetry/pip-tools — pick ONE and record in ADR at backend kickoff |
+| **uv** | dependency + venv management, lockfile | Fast, lockfile-native (`uv.lock`); keeps CI deterministic like npm ci | `uv sync --frozen`, `uv lock`, `uv run pytest` | poetry/pip-tools — uv chosen; Python pinned 3.12 via `backend/.python-version` |
 | **FastAPI 0.167+ / Pydantic v2** | API framework + boundary validation | Approved stack; OpenAPI generation (ADR-029 single contract) | `uv run uvicorn app.main:app --reload` | — |
 | **SQLAlchemy 2.x** | ORM dual-mode (async API/sync workers) | ADR-022; repository pattern with tenant filtering | via pytest | raw SQL only with review |
 | **Alembic** | migrations | Versioned, expand–contract (see DB standards §13) | `uv run alembic upgrade head`, `… downgrade -1`, `… revision -m "…"` | — |
@@ -124,11 +126,11 @@ px), `perf-audit*.mjs` (duplicate requests, bundle), `settings-smoke.mjs`
   `GITHUB_WORKFLOW.md`). **`gh` CLI** for repository/issue/PR operations:
   `gh auth status` (verify FIRST — never assume), `gh repo view`, `gh issue create/list`,
   `gh pr create/checkout`, `gh run list/watch`.
-- **CI workflow** (`.github/workflows/frontend-ci.yml`, included): on PR + push →
-  `npm ci` → typecheck → lint → unit tests → build. E2E runs as a separate job
-  (`--project=chromium`) with browser caching. Backend jobs (`uv sync`, ruff, mypy,
-  pytest w/ testcontainers, import-linter, alembic check) are appended when backend
-  code lands — the file documents the insertion points.
+- **CI workflows**: `.github/workflows/frontend-ci.yml` (on PR + push → `npm ci` →
+  typecheck → lint → unit tests → build; E2E in a separate job with browser caching) and
+  `.github/workflows/backend-ci.yml` (PostgreSQL 16 service → `uv sync --frozen` → ruff
+  check/format → mypy → lint-imports → pytest → Alembic `upgrade head`/`downgrade base`).
+  Both are validated on PRs.
 - **Observability stack** (production, per Stage 4 doc 12 — when infra phase starts):
   OpenTelemetry, Prometheus, Grafana, Loki, Sentry.
 
@@ -147,7 +149,9 @@ px), `perf-audit*.mjs` (duplicate requests, bundle), `settings-smoke.mjs`
 
 ---
 
-## 6. Standard Gate Sequence (frontend, today)
+## 6. Standard Gate Sequence (today)
+
+### Frontend
 
 ```bash
 cd frontend
@@ -159,5 +163,18 @@ npm run test:e2e        # 22/22 (chromium)
 npm run build           # production build
 ```
 
-All six must be green before merge. **Never claim a gate passed without running it in
+### Backend (foundation)
+
+```bash
+cd backend
+uv sync --frozen        # reproducible install
+uv run ruff check .     # 0 issues
+uv run ruff format --check .
+uv run mypy app         # 0 errors
+uv run lint-imports     # layer contracts kept
+uv run pytest           # 10/10
+uv run alembic upgrade head   # + downgrade base on a real database
+```
+
+All gates must be green before merge. **Never claim a gate passed without running it in
 the change's own session**, and paste the actual command output summary into the PR.
